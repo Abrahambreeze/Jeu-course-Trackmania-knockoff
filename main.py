@@ -1,8 +1,11 @@
+"""Lance le jeu : python main.py"""
+
 import pygame
 from controller.game_controller import GameController
 
 
 def main():
+    """Démarre pygame et lance le jeu."""
     pygame.init()
     pygame.display.set_caption("Projet Python - Jeu de course 2D")
 

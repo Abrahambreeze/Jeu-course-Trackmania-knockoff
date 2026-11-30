@@ -1,4 +1,4 @@
-"""Contrôleur principal : boucle de jeu et gestion des touches selon l'état."""
+"""Le contrôleur : la boucle du jeu et les touches."""
 
 import pygame
 import sys
@@ -15,14 +15,10 @@ from controller.input_handler import (
 
 
 class GameController:
-    """Fait le lien entre le clavier, le modèle et la vue.
-
-    Il possède la boucle principale : à chaque frame, il lit les événements,
-    met à jour le modèle puis demande à la vue de dessiner.
-    """
+    """Fait le lien entre le clavier, le modèle et la vue, et fait tourner le jeu."""
 
     def __init__(self):
-        """Ouvre la fenêtre et crée le modèle, la vue et un lecteur de touches par joueur."""
+        """Ouvre la fenêtre et crée le modèle, la vue et les lecteurs de touches."""
         self.screen = pygame.display.set_mode((WINDOW_WIDTH, WINDOW_HEIGHT))
         self.clock = pygame.time.Clock()
         self.model = GameModel()
@@ -33,18 +29,17 @@ class GameController:
         self.dt: float = 0.0
 
     def run(self) -> None:
-        """Boucle principale : une itération correspond à une frame."""
+        """Boucle du jeu : un tour de boucle = une frame."""
         while self.running:
             self.handle_events()
             self.update()
             self.render()
-            # tick() attend pour ne pas dépasser FPS images/s et renvoie le
-            # temps écoulé depuis la frame précédente (en ms). On le limite
-            # pour éviter un saut énorme si la fenêtre a été bloquée.
+            # tick() garde 60 images/s et donne le temps passé (en ms).
+            # On le limite à 0,05 s pour éviter un grand saut.
             self.dt = min(self.clock.tick(FPS) / 1000, 0.05)
 
     def handle_events(self) -> None:
-        """Traite les événements ponctuels : fermeture de fenêtre et appuis de touche."""
+        """Gère la fermeture de la fenêtre et les touches appuyées."""
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 self.quit()
@@ -53,7 +48,7 @@ class GameController:
                 self.handle_keydown(event.key)
 
     def handle_keydown(self, key: int) -> None:
-        """Envoie la touche pressée au gestionnaire de l'état courant."""
+        """Envoie la touche à la bonne méthode selon l'écran actuel."""
         state = self.model.state
 
         if state == GameState.MENU:
@@ -66,14 +61,14 @@ class GameController:
             self.handle_results_key(key)
 
     def handle_menu_key(self, key: int) -> None:
-        """Menu principal : Entrée -> choix du circuit, Échap -> quitter."""
+        """Menu : Entrée = choisir un circuit, Échap = quitter."""
         if key == pygame.K_RETURN:
             self.model.state = GameState.CIRCUIT_SELECT
         elif key == pygame.K_ESCAPE:
             self.quit()
 
     def handle_circuit_select_key(self, key: int) -> None:
-        """Choix du circuit : flèches pour changer, Entrée pour lancer, Échap pour revenir."""
+        """Choix du circuit : Haut/Bas = changer, Entrée = lancer, Échap = retour."""
         if key == pygame.K_UP:
             self.model.select_previous_circuit()
         elif key == pygame.K_DOWN:
@@ -84,17 +79,17 @@ class GameController:
             self.model.state = GameState.MENU
 
     def handle_racing_key(self, key: int) -> None:
-        """Pendant la course : Échap ramène au menu principal."""
+        """Course : Échap = retour au menu."""
         if key == pygame.K_ESCAPE:
             self.model.state = GameState.MENU
 
     def handle_results_key(self, key: int) -> None:
-        """Écran de résultats : Entrée ou Échap ramènent au menu principal."""
+        """Résultats : Entrée ou Échap = retour au menu."""
         if key in (pygame.K_RETURN, pygame.K_ESCAPE):
             self.model.state = GameState.MENU
 
     def update(self) -> None:
-        """Pendant la course, applique les touches de chaque joueur puis met à jour le modèle."""
+        """Pendant la course : lit les touches puis met à jour le modèle."""
         if self.model.state != GameState.RACING:
             return
 
@@ -103,7 +98,7 @@ class GameController:
         self.model.update(self.dt)
 
     def apply_input(self, car: Car, player_input: dict[str, bool]) -> None:
-        """Traduit les actions d'un joueur en appels aux méthodes de sa voiture."""
+        """Envoie les actions du joueur à sa voiture."""
         if player_input["accelerate"]:
             car.accelerate()
         if player_input["brake"]:
@@ -114,11 +109,11 @@ class GameController:
             car.steer_right()
 
     def render(self) -> None:
-        """Demande à la vue de dessiner l'état actuel du modèle."""
+        """Demande à la vue de dessiner le jeu."""
         self.view.draw(self.model)
 
     def quit(self) -> None:
-        """Arrête la boucle, ferme pygame et quitte le programme."""
+        """Ferme le jeu."""
         self.running = False
         pygame.quit()
         sys.exit()
