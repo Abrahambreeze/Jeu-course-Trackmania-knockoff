@@ -1,19 +1,13 @@
-"""Types de terrain : chacun a ses propres coefficients d'adhérence."""
+"""Les terrains et leurs valeurs d'adhérence."""
 
 
 class Terrain:
-    """Classe parente de tous les terrains.
+    """Classe parente des terrains. Les sous-classes changent seulement les valeurs.
 
-    Les sous-classes ne changent que les valeurs des attributs de classe.
-    Les coefficients sont lus par Car.update() à chaque frame.
-
-    Attributs de classe :
-        name (str) : nom du terrain (utilisé par la vue pour choisir la couleur).
-        traction (float) : multiplie l'accélération et le freinage (1 = route).
-        grip (float) : accélération latérale maximale avant dérapage (pixels/s²).
-            Plus il est faible, plus il est facile de déraper.
-        drift_friction (float) : frottement latéral pendant un dérapage (pixels/s²).
-        is_void (bool) : True si la voiture tombe en arrivant sur ce terrain.
+    traction : facilité pour accélérer et freiner (1 = route).
+    grip : plus il est petit, plus on dérape facilement.
+    drift_friction : freinage sur le côté pendant un dérapage.
+    is_void : True si la voiture tombe.
     """
 
     name = "terrain"
@@ -24,7 +18,7 @@ class Terrain:
 
 
 class Road(Terrain):
-    """Route : traction élevée, difficile de déraper, frottement très fort en dérapage."""
+    """Route : bonne traction, on dérape difficilement."""
 
     name = "route"
     traction = 1.0
@@ -33,7 +27,7 @@ class Road(Terrain):
 
 
 class Grass(Terrain):
-    """Herbe : traction moyenne, facile de déraper, frottement fort en dérapage."""
+    """Herbe : traction moyenne, on dérape facilement."""
 
     name = "herbe"
     traction = 0.6
@@ -42,7 +36,7 @@ class Grass(Terrain):
 
 
 class Dirt(Terrain):
-    """Terre : traction moyenne, très facile de déraper, frottement intermédiaire."""
+    """Terre : traction moyenne, on dérape très facilement."""
 
     name = "terre"
     traction = 0.5
@@ -51,7 +45,7 @@ class Dirt(Terrain):
 
 
 class Ice(Terrain):
-    """Glace : faible traction, on dérape presque toujours, presque aucun frottement."""
+    """Glace : faible traction, on dérape presque tout le temps."""
 
     name = "glace"
     traction = 0.25
@@ -60,7 +54,7 @@ class Ice(Terrain):
 
 
 class Void(Terrain):
-    """Vide : la voiture qui y entre est renvoyée à son dernier point de passage."""
+    """Vide : la voiture retourne à son dernier point de passage."""
 
     name = "vide"
     is_void = True

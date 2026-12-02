@@ -1,22 +1,15 @@
-"""Joueur : sa voiture et sa progression dans la course."""
+"""Un joueur de la course."""
 
 from model.car import Car
 from model.tile import Tile
 
 
 class Player:
-    """Un participant à la course.
+    """Un joueur : sa voiture, ses tours et ses points de passage.
 
-    Attributs :
-        number (int) : 1 ou 2.
-        car (Car) : la voiture du joueur.
-        laps (int) : tours complétés.
-        checkpoints_passed (set[int]) : points de passage franchis dans le tour en cours.
-        respawn (tuple[float, float, float]) : position (x, y) et angle où la
-            voiture réapparaît après une chute dans le vide.
-        current_tile (Tile | None) : case sous la voiture à la frame précédente,
-            pour ne déclencher un bloc qu'au moment où l'on entre sur sa case.
-        finish_time (float | None) : temps de course à l'arrivée, en secondes.
+    respawn : endroit (x, y, angle) où la voiture revient après une chute.
+    current_tile : la case de la frame d'avant, pour ne lancer un bloc
+    qu'une seule fois quand on arrive dessus.
     """
 
     def __init__(self, number: int, start_tile: Tile, start_angle: float):
@@ -31,12 +24,12 @@ class Player:
         self.finish_time: float | None = None
 
     def set_respawn(self, tile: Tile) -> None:
-        """Retient le centre de `tile` et l'angle actuel comme point de réapparition."""
+        """Enregistre cette case comme point de retour."""
         x, y = tile.center()
         self.respawn = (x, y, self.car.angle)
 
     def fall_into_void(self) -> None:
-        """Ramène la voiture au dernier point de passage, à l'arrêt."""
+        """Renvoie la voiture au dernier point de passage, à l'arrêt."""
         x, y, angle = self.respawn
         self.car.reset(x, y, angle)
         self.current_tile = None

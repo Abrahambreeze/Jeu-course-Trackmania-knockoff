@@ -1,4 +1,4 @@
-"""Règles de la course : compte à rebours, tours, points de passage, vainqueur."""
+"""Les règles de la course."""
 
 from model.circuit import Circuit
 from model.player import Player
@@ -8,18 +8,10 @@ COUNTDOWN_DURATION = 3.0
 
 
 class Race:
-    """Une course entre deux joueurs sur un circuit.
-
-    Attributs :
-        circuit (Circuit) : le circuit de la course.
-        players (list[Player]) : les deux joueurs.
-        countdown (float) : temps restant avant le départ, en secondes.
-        elapsed (float) : temps écoulé depuis le départ, en secondes.
-        winner (Player | None) : premier joueur à avoir fini tous ses tours.
-    """
+    """Une course à deux joueurs : compte à rebours, tours et vainqueur."""
 
     def __init__(self, circuit: Circuit):
-        """Crée les joueurs sur leurs cases de départ et lance le compte à rebours."""
+        """Crée les deux joueurs et lance le compte à rebours."""
         self.circuit = circuit
         self.players = [Player(number, circuit.start_tiles[number],
                                circuit.start_angle)
@@ -29,11 +21,11 @@ class Race:
         self.winner: Player | None = None
 
     def is_started(self) -> bool:
-        """True une fois le compte à rebours terminé."""
+        """True quand le compte à rebours est fini."""
         return self.countdown <= 0
 
     def is_finished(self) -> bool:
-        """True dès qu'un joueur a gagné."""
+        """True quand un joueur a gagné."""
         return self.winner is not None
 
     def update(self, dt: float) -> None:
@@ -44,7 +36,7 @@ class Race:
         if not self.is_started():
             self.countdown -= dt
             for player in self.players:
-                player.car.clear_inputs()  # les voitures attendent le départ
+                player.car.clear_inputs()  # personne ne bouge avant le départ
             return
 
         self.elapsed += dt
@@ -52,7 +44,7 @@ class Race:
             self._update_player(player, dt)
 
     def _update_player(self, player: Player, dt: float) -> None:
-        """Déplace la voiture du joueur puis applique les effets de la case atteinte."""
+        """Déplace la voiture, puis applique l'effet de la case."""
         car = player.car
         terrain = self.circuit.get_terrain_at_pixel(car.x, car.y)
         car.update(dt, terrain)
@@ -68,14 +60,14 @@ class Race:
                 tile.block.on_enter(player, self)
 
     def on_checkpoint(self, player: Player, checkpoint: Checkpoint) -> None:
-        """Appelé par un Checkpoint : enregistre le passage et le point de réapparition."""
+        """Le joueur passe un point de passage."""
         player.checkpoints_passed.add(checkpoint.index)
         player.set_respawn(player.current_tile)
 
     def on_finish_line(self, player: Player) -> None:
-        """Appelé par la ligne d'arrivée : valide un tour si tous les points sont franchis."""
+        """Le joueur passe la ligne : un tour compte s'il a tous les points de passage."""
         if len(player.checkpoints_passed) < self.circuit.checkpoint_count:
-            return  # il manque des points de passage : le tour ne compte pas
+            return  # il manque des points de passage
 
         player.laps += 1
         player.checkpoints_passed.clear()
